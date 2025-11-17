@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Welcome Page</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #6dd5fa, #ffffff);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .container {
+            background: white;
+            padding: 30px 40px;
+            border-radius: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            text-align: center;
+            max-width: 450px;
+        }
+
+        h1 {
+            color: #333;
+        }
+
+        input[type="text"] {
+            width: 80%;
+            padding: 10px;
+            border: 2px solid #6dd5fa;
+            border-radius: 10px;
+            margin-top: 10px;
+            font-size: 16px;
+        }
+
+        button {
+            margin-top: 15px;
+            padding: 10px 20px;
+            background-color: #6dd5fa;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background-color: #51c2e8;
+        }
+
+        .small-btn {
+            background-color: #ff6961;
+            margin-top: 10px;
+        }
+
+        .small-btn:hover {
+            background-color: #e85b54;
+        }
+            /* Animations */
+        .fade-in {
+            animation: fadeIn 1.3s ease forwards;
+            opacity: 0;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .slide-up {
+            animation: slideUp 0.8s ease forwards;
+            opacity: 0;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(40px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        button {
+            transition: transform 0.3s ease;
+        }
+
+        button:hover {
+            transform: scale(1.08);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container fade-in">
+    <h1 id="title">Welcome!</h1>
+    <p id="message">Please enter your name to get started.</p>
+
+    <input type="text" id="nameInput" class="slide-up" placeholder="Enter your name" style="display:none;">
+    <button id="saveBtn" style="display:none;">Save Name</button>
+
+    <button id="resetBtn" class="small-btn" style="display:none;">Reset My Data</button>
+</div>
+
+<script>
+// Cookie functions
+function setCookie(cname, cvalue, exdays) {
+    const d = new Date();
+    d.setTime(d.getTime() + (exdays * 24 * 60 * 60 * 1000));
+    document.cookie = `${cname}=${cvalue}; expires=${d.toUTCString()}; path=/`;
+}
+
+function getCookie(cname) {
+    let name = cname + "=";
+    let decodedCookie = decodeURIComponent(document.cookie);
+    let ca = decodedCookie.split(';');
+    for (let c of ca) {
+        c = c.trim();
+        if (c.indexOf(name) === 0) return c.substring(name.length, c.length);
+    }
+    return "";
+}
+
+function eraseCookies() {
+    document.cookie.split(";").forEach(c => {
+        document.cookie = c.replace(/^ +/, "").replace(/=.*/, `=;expires=${new Date().toUTCString()};path=/`);
+    });
+}
+
+// Main logic
+let username = getCookie("username");
+let lastVisit = getCookie("lastVisit");
+
+const nameInput = document.getElementById("nameInput");
+const saveBtn = document.getElementById("saveBtn");
+const resetBtn = document.getElementById("resetBtn");
+
+if (!username) {
+    // First-time visitor
+    nameInput.style.display = "block";
+    saveBtn.style.display = "inline-block";
+
+    saveBtn.onclick = () => {
+        let nameValue = nameInput.value.trim();
+        if (nameValue === "") {
+            alert("Please enter a valid name.");
+            return;
+        }
+        setCookie("username", nameValue, 365);
+        setCookie("lastVisit", new Date().toLocaleString(), 365);
+        location.reload();
+    };
+} else {
+    // Returning visitor
+    document.getElementById("title").innerText = `Welcome back, ${username}!`;
+    document.getElementById("message").innerHTML = `Your last visit was on:<br><strong>${lastVisit}</strong>`;
+
+    resetBtn.style.display = "inline-block";
+
+    // Update last visit
+    setCookie("lastVisit", new Date().toLocaleString(), 365);
+
+    resetBtn.onclick = () => {
+        if (confirm("Are you sure you want to reset your data?")) {
+            eraseCookies();
+            location.reload();
+        }
+    };
+}
+</script>
+
+</body>
+</html>
